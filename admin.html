@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Khan Gaming - Admin Panel</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ===== CSS RESET & VARIABLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #FF6B00;
+            --secondary: #FFD700;
+            --background: #0A0A0A;
+            --surface: #1B1B1B;
+            --card: #242424;
+            --success: #00E676;
+            --error: #FF5252;
+            --warning: #FFC107;
+            --info: #29B6F6;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B0B0B0;
+            --text-tertiary: #808080;
+            --gradient-primary: linear-gradient(135deg, #FF6B00 0%, #FF8C00 100%);
+            --gradient-secondary: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ===== BACKGROUND IMAGE ===== */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            z-index: -2;
+            opacity: 0.12;
+        }
+
+        .bg-dark {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.88);
+            z-index: -1;
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* ===== UTILITIES ===== */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+        .text-success { color: var(--success); }
+        .text-error { color: var(--error); }
+        .text-warning { color: var(--warning); }
+        .text-info { color: var(--info); }
+        .text-center { text-align: center; }
+        .font-poppins { font-family: 'Poppins', sans-serif; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-medium { font-weight: 500; }
+        .text-xs { font-size: 0.75rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-base { font-size: 1rem; }
+        .text-lg { font-size: 1.125rem; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-3xl { font-size: 1.875rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 0.75rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+        .animate-slide-in { animation: slideInRight 0.3s ease-out; }
+
+        /* ===== RIPPLE EFFECT ===== */
+        .ripple { position: relative; overflow: hidden; }
+        .ripple::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .ripple:active::after { width: 300px; height: 300px; }
+
+        /* ===== LOGIN PAGE ===== */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 2.5rem;
+            color: #fff;
+        }
+
+        .login-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .input-group { margin-bottom: 1.25rem; }
+        .input-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.5rem; }
+        
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            background: var(--surface);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.1);
+        }
+
+        .input-icon { position: relative; }
+        .input-icon i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(255, 107, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text-primary);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            background: var(--card);
+        }
+
+        .error-message, .success-message {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .error-message {
+            background: rgba(255, 82, 82, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        .success-message {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        /* ===== ADMIN LAYOUT ===== */
+        .admin-layout { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .sidebar-logo {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #fff;
+        }
+
+        .sidebar-brand {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-nav { padding: 1rem 0; }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: var(--transition);
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.02);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 107, 0, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .nav-item i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .nav-item span { font-weight: 500; }
+
+        .nav-divider { height: 1px; background: rgba(255, 255, 255, 0.05); margin: 0.5rem 1.5rem; }
+        .nav-section-title { padding: 0.75rem 1.5rem 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: auto;
+        }
+
+        .admin-info { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+        .admin-name { font-weight: 600; font-size: 0.9rem; }
+        .admin-role { font-size: 0.75rem; color: var(--text-tertiary); }
+
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            min-height: 100vh;
+            background: var(--background);
+        }
+
+        .top-bar {
+            background: var(--surface);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .page-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .top-actions { display: flex; align-items: center; gap: 1rem; }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--card);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .icon-btn:hover { background: var(--primary); color: #fff; }
+
+        .content-area { padding: 2rem; }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(255, 107, 0, 0.2);
+        }
+
+        .stat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.primary { background: rgba(255, 107, 0, 0.15); color: var(--primary); }
+        .stat-icon.success { background: rgba(0, 230, 118, 0.15); color: var(--success); }
+        .stat-icon.warning { background: rgba(255, 193, 7, 0.15); color: var(--warning); }
+        .stat-icon.info { background: rgba(41, 182, 246, 0.15); color: var(--info); }
+        .stat-icon.error { background: rgba(255, 82, 82, 0.15); color: var(--error); }
+
+        .stat-value { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .stat-label { color: var(--text-secondary); font-size: 0.875rem; }
+        .stat-change { font-size: 0.75rem; margin-top: 0.5rem; display: flex; align-items: center; gap: 0.25rem; }
+        .stat-change.positive { color: var(--success); }
+        .stat-change.negative { color: var(--error); }
+
+        /* ===== TABLES ===== */
+        .table-container {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .table-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+        .table-title { font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 700; }
+
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th {
+            text-align: left;
+            padding: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover { background: rgba(255, 255, 255, 0.02); }
+        .data-table tr:last-child td { border-bottom: none; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.success { background: rgba(0, 230, 118, 0.15); color: var(--success); }
+        .status-badge.warning { background: rgba(255, 193, 7, 0.15); color: var(--warning); }
+        .status-badge.error { background: rgba(255, 82, 82, 0.15); color: var(--error); }
+        .status-badge.info { background: rgba(41, 182, 246, 0.15); color: var(--info); }
+
+        .action-buttons { display: flex; gap: 0.5rem; }
+        .action-btn {
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .action-btn.primary { background: var(--primary); color: #fff; }
+        .action-btn.primary:hover { background: #FF8C00; }
+        .action-btn.success { background: var(--success); color: #000; }
+        .action-btn.success:hover { background: #00C853; }
+        .action-btn.error { background: var(--error); color: #fff; }
+        .action-btn.error:hover { background: #FF1744; }
+        .action-btn.warning { background: var(--warning); color: #000; }
+        .action-btn.warning:hover { background: #FFB300; }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.9);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal { transform: scale(1); }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title { font-family: 'Poppins', sans-serif; font-size: 1.25rem; font-weight: 700; }
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--surface);
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: var(--error); color: #fff; }
+
+        .modal-body { padding: 1.5rem; }
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* ===== LOADING ===== */
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--surface);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        /* ===== SNACKBAR ===== */
+        .snackbar {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--surface);
+            color: var(--text-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 3000;
+            opacity: 0;
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+            min-width: 300px;
+        }
+
+        .snackbar.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .snackbar.success { border-left-color: var(--success); }
+        .snackbar.error { border-left-color: var(--error); }
+        .snackbar.warning { border-left-color: var(--warning); }
+
+        /* ===== SETTINGS & FORMS ===== */
+        .settings-section {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .settings-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .settings-title i { color: var(--primary); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        /* ===== PROFILE ===== */
+        .profile-header {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: var(--gradient-primary);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #fff;
+            margin: 0 auto 1rem;
+        }
+
+        .profile-name { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .profile-role { color: var(--text-secondary); font-size: 0.9rem; }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .profile-stat { background: var(--surface); padding: 1rem; border-radius: var(--radius-md); }
+        .profile-stat-value { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+        .profile-stat-label { color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.25rem; }
+
+        /* ===== COIN PACKAGES ===== */
+        .package-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .package-card {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .package-card.editable {
+            cursor: pointer;
+        }
+
+        .package-card:hover { border-color: var(--primary); background: var(--card); }
+        .package-amount { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-bottom: 0.25rem; }
+        .package-label { color: var(--text-secondary); font-size: 0.875rem; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .menu-toggle { display: flex !important; }
+        }
+
+        @media (max-width: 768px) {
+            .content-area { padding: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .top-bar { padding: 1rem; }
+            .page-title { font-size: 1.25rem; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--card);
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* ===== SEARCH BAR ===== */
+        .search-bar {
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-bar i { color: var(--text-tertiary); }
+
+        /* ===== CHART PLACEHOLDER ===== */
+        .chart-container {
+            background: var(--card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ===== BADGES ===== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.primary { background: rgba(255, 107, 0, 0.15); color: var(--primary); }
+        .badge.success { background: rgba(0, 230, 118, 0.15); color: var(--success); }
+        .badge.error { background: rgba(255, 82, 82, 0.15); color: var(--error); }
+        .badge.warning { background: rgba(255, 193, 7, 0.15); color: var(--warning); }
+    </style>
+</head>
+<body>
+    <!-- Background Image (Change URL to your custom image) -->
+    <div class="bg-overlay" id="bgOverlay" style="background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1920&q=80');"></div>
+    <div class="bg-dark"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Snackbar -->
+    <div class="snackbar" id="snackbar">
+        <i class="fas fa-check-circle" id="snackbarIcon"></i>
+        <span id="snackbarText">Message</span>
+    </div>
+
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card animate-fade-in">
+            <div class="login-logo">
+                <i class="fas fa-gamepad"></i>
+            </div>
+            <h1 class="login-title">Khan Gaming</h1>
+            <p class="login-subtitle">Admin Panel Login</p>
+
+            <div id="loginError" class="error-message hidden">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="loginErrorText">Invalid credentials</span>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label class="input-label">Admin ID</label>
+                    <div class="input-icon">
+                        <input type="text" class="input-field" id="adminId" placeholder="Enter Admin ID" required>
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label">Password</label>
+                    <div class="input-icon">
+                        <input type="password" class="input-field" id="adminPassword" placeholder="Enter Password" required>
+                        <i class="fas fa-lock"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary ripple">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div class="admin-layout hidden" id="adminPanel">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <span class="sidebar-brand">Khan Gaming</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-title">Management</div>
+
+                <a class="nav-item" data-page="tournaments">
+                    <i class="fas fa-trophy"></i>
+                    <span>Tournaments</span>
+                </a>
+
+                <a class="nav-item" data-page="payments">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payments</span>
+                </a>
+
+                <a class="nav-item" data-page="wallet">
+                    <i class="fas fa-wallet"></i>
+                    <span>Wallet</span>
+                </a>
+
+                <a class="nav-item" data-page="users">
+                    <i class="fas fa-users"></i>
+                    <span>Users</span>
+                </a>
+
+                <a class="nav-item" data-page="redeem">
+                    <i class="fas fa-gift"></i>
+                    <span>Redeem</span>
+                </a>
+
+                <a class="nav-item" data-page="leaderboard">
+                    <i class="fas fa-crown"></i>
+                    <span>Leaderboard</span>
+                </a>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-title">Content</div>
+
+                <a class="nav-item" data-page="announcements">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Announcements</span>
+                </a>
+
+                <a class="nav-item" data-page="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </a>
+
+                <a class="nav-item" data-page="reports">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Reports</span>
+                </a>
+
+                <div class="nav-divider"></div>
+                <div class="nav-section-title">Settings</div>
+
+                <a class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+
+                <a class="nav-item" data-page="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile</span>
+                </a>
+
+                <a class="nav-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="admin-info">
+                    <div class="admin-avatar">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <div class="admin-name" id="sidebarAdminName">Admin</div>
+                        <div class="admin-role">Super Admin</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="flex items-center gap-3">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+
+                <div class="top-actions">
+                    <button class="icon-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                    </button>
+                    <button class="icon-btn" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div class="page-content" id="dashboardPage">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon primary">
+                                    <i class="fas fa-rupee-sign"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="totalRevenue">₹0</div>
+                            <div class="stat-label">Total Revenue</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>All time earnings</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon success">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="totalUsers">0</div>
+                            <div class="stat-label">Total Users</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Registered players</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon warning">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="activeTournaments">0</div>
+                            <div class="stat-label">Active Tournaments</div>
+                            <div class="stat-change">
+                                <i class="fas fa-trophy"></i>
+                                <span>Live & Upcoming</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon info">
+                                    <i class="fas fa-coins"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="totalCoins">0</div>
+                            <div class="stat-label">Coins Circulation</div>
+                            <div class="stat-change">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Total in wallets</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon success">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="todayEntries">0</div>
+                            <div class="stat-label">Today's Entries</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-clock"></i>
+                                <span>Last 24 hours</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon error">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="pendingRedeem">0</div>
+                            <div class="stat-label">Pending Redeem</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-clock"></i>
+                                <span>Awaiting approval</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3 class="table-title">Recent Activity</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentActivityTable">
+                                <tr>
+                                    <td colspan="5" class="text-center">No recent activity</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tournaments Page -->
+                <div class="page-content hidden" id="tournamentsPage">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="search-bar" style="margin-bottom: 0; width: 400px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="tournamentSearch" placeholder="Search tournaments...">
+                        </div>
+                        <button class="btn btn-primary btn-sm ripple" id="addTournamentBtn">
+                            <i class="fas fa-plus"></i>
+                            Add Tournament
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Map/Mode</th>
+                                    <th>Entry/Prize</th>
+                                    <th>Slots</th>
+                                    <th>Date/Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tournamentsTable">
+                                <tr>
+                                    <td colspan="7" class="text-center">No tournaments found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payments Page -->
+                <div class="page-content hidden" id="paymentsPage">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="search-bar" style="margin-bottom: 0; width: 400px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="paymentSearch" placeholder="Search payments...">
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary btn-sm ripple" onclick="filterPayments('all')">
+                                All
+                            </button>
+                            <button class="btn btn-secondary btn-sm ripple" onclick="filterPayments('pending')">
+                                Pending
+                            </button>
+                            <button class="btn btn-secondary btn-sm ripple" onclick="filterPayments('approved')">
+                                Approved
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>UTR</th>
+                                    <th>Screenshot</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTable">
+                                <tr>
+                                    <td colspan="7" class="text-center">No payment requests</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Wallet Page -->
+                <div class="page-content hidden" id="walletPage">
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-wallet"></i>
+                            Wallet Management
+                        </h3>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label class="input-label">User ID</label>
+                                <input type="text" class="input-field" id="walletUserId" placeholder="Enter User ID">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">Amount (Coins)</label>
+                                <input type="number" class="input-field" id="walletAmount" placeholder="Enter Amount">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">Reason</label>
+                                <input type="text" class="input-field" id="walletReason" placeholder="Optional reason">
+                            </div>
+                        </div>
+                        <div class="flex gap-3 mt-4">
+                            <button class="btn btn-primary ripple" id="addCoinsBtn">
+                                <i class="fas fa-plus-circle"></i>
+                                Add Coins
+                            </button>
+                            <button class="btn btn-secondary ripple" id="removeCoinsBtn">
+                                <i class="fas fa-minus-circle"></i>
+                                Remove Coins
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-history"></i>
+                            Wallet History
+                        </h3>
+                        <div class="search-bar">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="walletHistorySearch" placeholder="Search wallet history...">
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Balance</th>
+                                    <th>Reason</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="walletHistoryTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">No transactions</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Users Page -->
+                <div class="page-content hidden" id="usersPage">
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="userSearch" placeholder="Search users...">
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Wallet</th>
+                                    <th>Referral</th>
+                                    <th>Joined</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <tr>
+                                    <td colspan="8" class="text-center">No users found</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Redeem Page -->
+                <div class="page-content hidden" id="redeemPage">
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="search-bar" style="margin-bottom: 0; width: 400px;">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="redeemSearch" placeholder="Search redeem requests...">
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="btn btn-primary btn-sm ripple" onclick="filterRedeem('all')">
+                                All
+                            </button>
+                            <button class="btn btn-secondary btn-sm ripple" onclick="filterRedeem('pending')">
+                                Pending
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>UPI</th>
+                                    <th>Name</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="redeemTable">
+                                <tr>
+                                    <td colspan="7" class="text-center">No redeem requests</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Leaderboard Page -->
+                <div class="page-content hidden" id="leaderboardPage">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon primary">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="topWinner">-</div>
+                            <div class="stat-label">Top Winner</div>
+                            <div class="stat-change">
+                                <i class="fas fa-coins"></i>
+                                <span>Highest winnings</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon success">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="topPlayer">-</div>
+                            <div class="stat-label">Top Player</div>
+                            <div class="stat-change">
+                                <i class="fas fa-trophy"></i>
+                                <span>Most matches</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon warning">
+                                    <i class="fas fa-crosshairs"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="topKiller">-</div>
+                            <div class="stat-label">Top Killer</div>
+                            <div class="stat-change">
+                                <i class="fas fa-skull"></i>
+                                <span>Most kills</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3 class="table-title">Top Players Leaderboard</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Player</th>
+                                    <th>Matches</th>
+                                    <th>Wins</th>
+                                    <th>Kills</th>
+                                    <th>Winnings</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardTable">
+                                <tr>
+                                    <td colspan="6" class="text-center">No leaderboard data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Announcements Page -->
+                <div class="page-content hidden" id="announcementsPage">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="table-title">Manage Announcements</h3>
+                        <button class="btn btn-primary btn-sm ripple" id="addAnnouncementBtn">
+                            <i class="fas fa-plus"></i>
+                            Add Announcement
+                        </button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Message</th>
+                                    <th>Priority</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="announcementsTable">
+                                <tr>
+                                    <td colspan="4" class="text-center">No announcements</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Notifications Page -->
+                <div class="page-content hidden" id="notificationsPage">
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-bell"></i>
+                            Send Notification
+                        </h3>
+                        <div class="input-group">
+                            <label class="input-label">Notification Type</label>
+                            <select class="input-field" id="notificationType">
+                                <option value="all">All Users</option>
+                                <option value="specific">Specific User</option>
+                                <option value="tournament">Tournament Reminder</option>
+                            </select>
+                        </div>
+                        <div class="input-group" id="specificUserIdGroup" style="display: none;">
+                            <label class="input-label">User ID</label>
+                            <input type="text" class="input-field" id="notificationUserId" placeholder="Enter User ID">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Title</label>
+                            <input type="text" class="input-field" id="notificationTitle" placeholder="Enter notification title">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Message</label>
+                            <textarea class="input-field" id="notificationMessage" placeholder="Enter notification message" rows="4"></textarea>
+                        </div>
+                        <button class="btn btn-primary ripple" id="sendNotificationBtn">
+                            <i class="fas fa-paper-plane"></i>
+                            Send Notification
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-history"></i>
+                            Notification History
+                        </h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Message</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notificationHistoryTable">
+                                <tr>
+                                    <td colspan="4" class="text-center">No notifications sent</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div class="page-content hidden" id="reportsPage">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon primary">
+                                    <i class="fas fa-calendar-day"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="todayRevenue">₹0</div>
+                            <div class="stat-label">Today's Revenue</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon success">
+                                    <i class="fas fa-calendar-week"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="weekRevenue">₹0</div>
+                            <div class="stat-label">Weekly Revenue</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <div class="stat-icon warning">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="monthRevenue">₹0</div>
+                            <div class="stat-label">Monthly Revenue</div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3 class="table-title">Revenue Report</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Entries</th>
+                                    <th>Revenue</th>
+                                    <th>Redeem</th>
+                                    <th>Net</th>
+                                </tr>
+                            </thead>
+                            <tbody id="revenueReportTable">
+                                <tr>
+                                    <td colspan="5" class="text-center">No data available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Settings Page -->
+                <div class="page-content hidden" id="settingsPage">
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-university"></i>
+                            Payment Settings (UPI)
+                        </h3>
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label class="input-label">UPI ID</label>
+                                <input type="text" class="input-field" id="upiId" placeholder="example@upi">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">UPI Name</label>
+                                <input type="text" class="input-field" id="upiName" placeholder="Account Holder Name">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">QR Code URL</label>
+                            <input type="text" class="input-field" id="qrUrl" placeholder="https://example.com/qr.png">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Support Number</label>
+                            <input type="text" class="input-field" id="supportNumber" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Payment Note</label>
+                            <textarea class="input-field" id="paymentNote" placeholder="Payment instructions..." rows="3"></textarea>
+                        </div>
+                        <button class="btn btn-primary ripple" id="savePaymentSettingsBtn">
+                            <i class="fas fa-save"></i>
+                            Save Payment Settings
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-coins"></i>
+                            Coin Packages
+                        </h3>
+                        <p class="text-sm text-secondary mb-4">Click on a package to edit its value</p>
+                        <div class="package-grid" id="coinPackagesGrid">
+                            <!-- Packages will be loaded here -->
+                        </div>
+                        <button class="btn btn-secondary ripple mt-4" id="resetPackagesBtn">
+                            <i class="fas fa-undo"></i>
+                            Reset to Default
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-image"></i>
+                            Background Settings
+                        </h3>
+                        <div class="input-group">
+                            <label class="input-label">Background Image URL</label>
+                            <input type="text" class="input-field" id="bgImageUrl" placeholder="https://example.com/background.jpg">
+                        </div>
+                        <button class="btn btn-primary ripple" id="saveBgSettingsBtn">
+                            <i class="fas fa-save"></i>
+                            Save Background
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Profile Page -->
+                <div class="page-content hidden" id="profilePage">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-shield"></i>
+                        </div>
+                        <h2 class="profile-name" id="profileAdminName">Admin</h2>
+                        <p class="profile-role">Super Administrator</p>
+                        <div class="profile-stats">
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileTotalActions">0</div>
+                                <div class="profile-stat-label">Total Actions</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileLoginCount">0</div>
+                                <div class="profile-stat-label">Login Count</div>
+                            </div>
+                            <div class="profile-stat">
+                                <div class="profile-stat-value" id="profileLastLogin">-</div>
+                                <div class="profile-stat-label">Last Login</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-key"></i>
+                            Security Settings
+                        </h3>
+                        <div class="input-group">
+                            <label class="input-label">Change Password</label>
+                            <input type="password" class="input-field" id="newPassword" placeholder="Enter new password">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Confirm Password</label>
+                            <input type="password" class="input-field" id="confirmPassword" placeholder="Confirm new password">
+                        </div>
+                        <button class="btn btn-primary ripple" id="changePasswordBtn">
+                            <i class="fas fa-key"></i>
+                            Update Password
+                        </button>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3 class="settings-title">
+                            <i class="fas fa-info-circle"></i>
+                            Admin Information
+                        </h3>
+                        <div class="form-grid">
+                            <div>
+                                <label class="input-label">Admin ID</label>
+                                <div class="text-lg font-semibold" id="profileAdminId">-</div>
+                            </div>
+                            <div>
+                                <label class="input-label">Role</label>
+                                <div class="text-lg font-semibold text-primary">Super Admin</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add/Edit Tournament Modal -->
+    <div class="modal-overlay" id="tournamentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="tournamentModalTitle">Add Tournament</h3>
+                <button class="modal-close" onclick="closeModal('tournamentModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="tournamentForm">
+                    <input type="hidden" id="tournamentId">
+                    <div class="input-group">
+                        <label class="input-label">Tournament Title *</label>
+                        <input type="text" class="input-field" id="tournamentTitle" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Banner Image URL *</label>
+                        <input type="text" class="input-field" id="tournamentBanner" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label class="input-label">Entry Fee (₹) *</label>
+                            <input type="number" class="input-field" id="tournamentEntryFee" required min="0">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Prize Pool (₹) *</label>
+                            <input type="number" class="input-field" id="tournamentPrize" required min="1">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label class="input-label">Map *</label>
+                            <select class="input-field" id="tournamentMap" required>
+                                <option value="Erangel">Erangel</option>
+                                <option value="Miramar">Miramar</option>
+                                <option value="Sanhok">Sanhok</option>
+                                <option value="Bermuda">Bermuda</option>
+                                <option value="Purgatory">Purgatory</option>
+                                <option value="Kalahari">Kalahari</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Mode *</label>
+                            <select class="input-field" id="tournamentMode" required>
+                                <option value="Solo">Solo</option>
+                                <option value="Duo">Duo</option>
+                                <option value="Squad">Squad</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label class="input-label">Total Slots *</label>
+                            <input type="number" class="input-field" id="tournamentSlots" required min="1">
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Match Type</label>
+                            <select class="input-field" id="tournamentType">
+                                <option value="BR">Battle Royale</option>
+                                <option value="CS">Clash Squad</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label class="input-label">Match Date *</label>
+                            <input type="date" class="input-field" id="tournamentDate" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Match Time *</label>
+                            <input type="time" class="input-field" id="tournamentTime" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Room ID Release Time</label>
+                        <input type="time" class="input-field" id="tournamentReleaseTime">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Description</label>
+                        <textarea class="input-field" id="tournamentDescription" rows="3"></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Rules</label>
+                        <textarea class="input-field" id="tournamentRules" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('tournamentModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTournament()">Save Tournament</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Details Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Payment Details</h3>
+                <button class="modal-close" onclick="closeModal('paymentModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="paymentId">
+                <div class="input-group">
+                    <label class="input-label">User ID</label>
+                    <div class="text-lg font-semibold" id="paymentUserId">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Amount</label>
+                    <div class="text-lg font-semibold text-primary" id="paymentAmount">₹0</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">UTR/Transaction ID</label>
+                    <div class="text-base" id="paymentUtr">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Screenshot</label>
+                    <img id="paymentScreenshot" src="" alt="Screenshot" style="max-width: 100%; border-radius: 8px; margin-top: 0.5rem;">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Date</label>
+                    <div class="text-base" id="paymentDate">-</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('paymentModal')">Close</button>
+                <button class="btn btn-success" onclick="approvePayment()">
+                    <i class="fas fa-check"></i> Approve
+                </button>
+                <button class="btn btn-error" onclick="rejectPayment()">
+                    <i class="fas fa-times"></i> Reject
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Details Modal -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">User Details</h3>
+                <button class="modal-close" onclick="closeModal('userModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalUserId">
+                <div class="input-group">
+                    <label class="input-label">Player Name</label>
+                    <div class="text-lg font-semibold" id="modalUserName">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">UID</label>
+                    <div class="text-base" id="modalUserUid">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Email</label>
+                    <div class="text-base" id="modalUserEmail">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Phone</label>
+                    <div class="text-base" id="modalUserPhone">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Wallet Balance</label>
+                    <div class="text-lg font-semibold text-primary" id="modalUserWallet">0</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Referral Code</label>
+                    <div class="text-base" id="modalUserReferral">-</div>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Joined Date</label>
+                    <div class="text-base" id="modalUserJoined">-</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('userModal')">Close</button>
+                <button class="btn btn-error" onclick="banUser()">
+                    <i class="fas fa-ban"></i> Ban User
+                </button>
+                <button class="btn btn-success" onclick="unbanUser()">
+                    <i class="fas fa-check"></i> Unban
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Announcement Modal -->
+    <div class="modal-overlay" id="announcementModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Announcement</h3>
+                <button class="modal-close" onclick="closeModal('announcementModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label class="input-label">Message *</label>
+                    <textarea class="input-field" id="announcementMessage" rows="4" required></textarea>
+                </div>
+                <div class="input-group">
+                    <label class="input-label">Priority</label>
+                    <select class="input-field" id="announcementPriority">
+                        <option value="normal">Normal</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('announcementModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="saveAnnouncement()">Save Announcement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // ===== FIREBASE CONFIGURATION =====
+        // TODO: Replace with your Firebase config
+        const firebaseConfig = {
+  apiKey: "AIzaSyAHxeMKfuPIabdWSdGOKRdXftOteedvCNU",
+  authDomain: "khan-gaming-ff-tournament.firebaseapp.com",
+  databaseURL: "https://khan-gaming-ff-tournament-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "khan-gaming-ff-tournament",
+  storageBucket: "khan-gaming-ff-tournament.firebasestorage.app",
+  messagingSenderId: "1008053310710",
+  appId: "1:1008053310710:web:7a9ce162d7ba86b94648d7"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ===== GLOBAL VARIABLES =====
+        let currentAdmin = null;
+        let currentPaymentId = null;
+        let currentUserId = null;
+        let editMode = false;
+
+        // Default coin packages
+        const defaultPackages = [100, 500, 1000, 5000];
+
+        // ===== UTILITY FUNCTIONS =====
+        function showSnackbar(message, type = 'success') {
+            const snackbar = document.getElementById('snackbar');
+            const snackbarText = document.getElementById('snackbarText');
+            const snackbarIcon = document.getElementById('snackbarIcon');
+            
+            snackbarText.textContent = message;
+            snackbar.className = 'snackbar ' + type;
+            
+            if (type === 'success') {
+                snackbarIcon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                snackbarIcon.className = 'fas fa-exclamation-circle';
+            } else {
+                snackbarIcon.className = 'fas fa-info-circle';
+            }
+            
+            snackbar.classList.add('show');
+            
+            setTimeout(() => {
+                snackbar.classList.remove('show');
+            }, 3000);
+        }
+
+        function showLoading(show = true) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (show) {
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function formatCurrency(amount) {
+            return '₹' + parseInt(amount).toLocaleString('en-IN');
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '-';
+            const date = new Date(timestamp);
+            return date.toLocaleDateString('en-IN', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // ===== AUTHENTICATION =====
+        // Check if already logged in
+        function checkAuth() {
+            const savedAdmin = localStorage.getItem('khanGamingAdmin');
+            if (savedAdmin) {
+                currentAdmin = JSON.parse(savedAdmin);
+                showAdminPanel();
+            }
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const adminId = document.getElementById('adminId').value.trim();
+            const password = document.getElementById('adminPassword').value;
+            
+            showLoading(true);
+            
+            try {
+                const adminRef = db.ref('admins/' + adminId);
+                const snapshot = await adminRef.once('value');
+                
+                if (snapshot.exists()) {
+                    const adminData = snapshot.val();
+                    if (adminData.password === password) {
+                        // Update login count and last login
+                        const updateData = {
+                            lastLogin: Date.now(),
+                            loginCount: (adminData.loginCount || 0) + 1
+                        };
+                        
+                        await adminRef.update(updateData);
+                        
+                        currentAdmin = {
+                            id: adminId,
+                            ...adminData,
+                            ...updateData
+                        };
+                        
+                        localStorage.setItem('khanGamingAdmin', JSON.stringify(currentAdmin));
+                        
+                        showSnackbar('Login successful!', 'success');
+                        showAdminPanel();
+                    } else {
+                        showLoginError('Invalid password');
+                    }
+                } else {
+                    showLoginError('Admin ID not found');
+                }
+            } catch (error) {
+                showLoginError('Login failed: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function showLoginError(message) {
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('loginErrorText');
+            errorText.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function showAdminPanel() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            document.getElementById('sidebarAdminName').textContent = currentAdmin.id;
+            document.getElementById('profileAdminName').textContent = currentAdmin.id;
+            document.getElementById('profileAdminId').textContent = currentAdmin.id;
+            
+            loadDashboard();
+            loadAllData();
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('khanGamingAdmin');
+            location.reload();
+        });
+
+        // ===== NAVIGATION =====
+        const pages = {
+            'dashboard': 'Dashboard',
+            'tournaments': 'Tournaments',
+            'payments': 'Payments',
+            'wallet': 'Wallet',
+            'users': 'Users',
+            'redeem': 'Redeem',
+            'leaderboard': 'Leaderboard',
+            'announcements': 'Announcements',
+            'notifications': 'Notifications',
+            'reports': 'Reports',
+            'settings': 'Settings',
+            'profile': 'Profile'
+        };
+
+        document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+            item.addEventListener('click', () => {
+                const page = item.dataset.page;
+                
+                // Update active nav
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                
+                // Update page title
+                document.getElementById('pageTitle').textContent = pages[page];
+                
+                // Show page
+                document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+                document.getElementById(page + 'Page').classList.remove('hidden');
+                
+                // Close sidebar on mobile
+                if (window.innerWidth <= 1024) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+                
+                // Load page data
+                loadPageData(page);
+            });
+        });
+
+        // Mobile menu toggle
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            loadPageData('dashboard');
+            showSnackbar('Refreshed!', 'success');
+        });
+
+        // ===== DATA LOADING =====
+        function loadAllData() {
+            loadDashboard();
+            loadTournaments();
+            loadPayments();
+            loadWalletHistory();
+            loadUsers();
+            loadRedeemRequests();
+            loadLeaderboard();
+            loadAnnouncements();
+            loadSettings();
+        }
+
+        function loadPageData(page) {
+            switch(page) {
+                case 'dashboard': loadDashboard(); break;
+                case 'tournaments': loadTournaments(); break;
+                case 'payments': loadPayments(); break;
+                case 'wallet': loadWalletHistory(); break;
+                case 'users': loadUsers(); break;
+                case 'redeem': loadRedeemRequests(); break;
+                case 'leaderboard': loadLeaderboard(); break;
+                case 'announcements': loadAnnouncements(); break;
+                case 'notifications': loadNotificationHistory(); break;
+                case 'reports': loadReports(); break;
+                case 'settings': loadSettings(); break;
+                case 'profile': loadProfile(); break;
+            }
+        }
+
+        // ===== DASHBOARD =====
+        function loadDashboard() {
+            showLoading(true);
+            
+            Promise.all([
+                db.ref('users').once('value'),
+                db.ref('tournaments').once('value'),
+                db.ref('payments').once('value'),
+                db.ref('redeemRequest').once('value'),
+                db.ref('wallet').once('value')
+            ]).then(([usersSnap, tournamentsSnap, paymentsSnap, redeemSnap, walletSnap]) => {
+                // Total Users
+                let totalUsers = 0;
+                let totalCoins = 0;
+                usersSnap.forEach(child => {
+                    totalUsers++;
+                    totalCoins += child.val().coins || 0;
+                });
+                document.getElementById('totalUsers').textContent = totalUsers;
+                document.getElementById('totalCoins').textContent = totalCoins.toLocaleString('en-IN');
+                
+                // Active Tournaments
+                let activeTournaments = 0;
+                tournamentsSnap.forEach(child => {
+                    const t = child.val();
+                    if (t.status === 'upcoming' || t.status === 'live') {
+                        activeTournaments++;
+                    }
+                });
+                document.getElementById('activeTournaments').textContent = activeTournaments;
+                
+                // Total Revenue (from approved payments)
+                let totalRevenue = 0;
+                paymentsSnap.forEach(child => {
+                    const p = child.val();
+                    if (p.status === 'approved') {
+                        totalRevenue += parseInt(p.amount) || 0;
+                    }
+                });
+                document.getElementById('totalRevenue').textContent = formatCurrency(totalRevenue);
+                
+                // Pending Redeem
+                let pendingRedeem = 0;
+                redeemSnap.forEach(child => {
+                    const r = child.val();
+                    if (r.status === 'pending') {
+                        pendingRedeem++;
+                    }
+                });
+                document.getElementById('pendingRedeem').textContent = pendingRedeem;
+                
+                // Today's Entries
+                const today = new Date().toDateString();
+                let todayEntries = 0;
+                db.ref('joinedTournament').once('value').then(snap => {
+                    snap.forEach(child => {
+                        const j = child.val();
+                        if (new Date(j.joinedAt).toDateString() === today) {
+                            todayEntries++;
+                        }
+                    });
+                    document.getElementById('todayEntries').textContent = todayEntries;
+                });
+                
+                // Recent Activity
+                loadRecentActivity();
+                
+                showLoading(false);
+            }).catch(err => {
+                console.error('Dashboard load error:', err);
+                showLoading(false);
+            });
+        }
+
+        function loadRecentActivity() {
+            db.ref('payments').limitToLast(5).once('value').then(snap => {
+                const tbody = document.getElementById('recentActivityTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center">No recent activity</td></tr>';
+                    return;
+                }
+                
+                snap.forEach(child => {
+                    const p = child.val();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><i class="fas fa-credit-card text-primary"></i> Payment</td>
+                        <td>${p.userId || 'User'}</td>
+                        <td>${formatCurrency(p.amount)}</td>
+                        <td><span class="status-badge ${p.status}">${p.status}</span></td>
+                        <td>${formatDate(p.timestamp)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            });
+        }
+
+        // ===== TOURNAMENTS =====
+        function loadTournaments() {
+            showLoading(true);
+            
+            db.ref('tournaments').once('value').then(snap => {
+                const tbody = document.getElementById('tournamentsTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No tournaments found</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const tournaments = [];
+                snap.forEach(child => {
+                    tournaments.push({ id: child.key, ...child.val() });
+                });
+                
+                // Sort by date
+                tournaments.sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+                
+                tournaments.forEach(t => {
+                    const row = document.createElement('tr');
+                    const statusClass = t.status === 'live' ? 'success' : t.status === 'upcoming' ? 'warning' : t.status === 'completed' ? 'success' : 'error';
+                    
+                    row.innerHTML = `
+                        <td>
+                            <div class="font-semibold">${t.title}</div>
+                            <div class="text-xs text-secondary">${t.description?.substring(0, 30) || ''}...</div>
+                        </td>
+                        <td>${t.map}<br><span class="text-xs text-secondary">${t.mode} | ${t.type || 'BR'}</span></td>
+                        <td>₹${t.entryFee} / ₹${t.prize}</td>
+                        <td>${t.joined || 0}/${t.slots}</td>
+                        <td>${t.date}<br><span class="text-xs text-secondary">${t.time}</span></td>
+                        <td><span class="status-badge ${statusClass}">${t.status || 'upcoming'}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn primary" onclick="editTournament('${t.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn warning" onclick="toggleTournamentStatus('${t.id}')">
+                                    <i class="fas fa-${t.hidden ? 'eye' : 'eye-slash'}"></i>
+                                </button>
+                                <button class="action-btn error" onclick="deleteTournament('${t.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        document.getElementById('addTournamentBtn').addEventListener('click', () => {
+            editMode = false;
+            document.getElementById('tournamentModalTitle').textContent = 'Add Tournament';
+            document.getElementById('tournamentForm').reset();
+            document.getElementById('tournamentId').value = '';
+            openModal('tournamentModal');
+        });
+
+        function saveTournament() {
+            const id = document.getElementById('tournamentId').value;
+            const tournamentData = {
+                title: document.getElementById('tournamentTitle').value,
+                banner: document.getElementById('tournamentBanner').value,
+                entryFee: parseInt(document.getElementById('tournamentEntryFee').value),
+                prize: parseInt(document.getElementById('tournamentPrize').value),
+                map: document.getElementById('tournamentMap').value,
+                mode: document.getElementById('tournamentMode').value,
+                slots: parseInt(document.getElementById('tournamentSlots').value),
+                type: document.getElementById('tournamentType').value,
+                date: document.getElementById('tournamentDate').value,
+                time: document.getElementById('tournamentTime').value,
+                releaseTime: document.getElementById('tournamentReleaseTime').value,
+                description: document.getElementById('tournamentDescription').value,
+                rules: document.getElementById('tournamentRules').value,
+                joined: 0,
+                status: 'upcoming',
+                hidden: false,
+                updatedAt: Date.now()
+            };
+            
+            // Validation
+            if (!tournamentData.title || !tournamentData.banner || !tournamentData.date || !tournamentData.time) {
+                showSnackbar('Please fill all required fields', 'error');
+                return;
+            }
+            
+            if (tournamentData.entryFee < 0 || tournamentData.prize < 1) {
+                showSnackbar('Invalid entry fee or prize', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            if (editMode && id) {
+                // Update existing
+                db.ref('tournaments/' + id).update(tournamentData).then(() => {
+                    showSnackbar('Tournament updated!', 'success');
+                    closeModal('tournamentModal');
+                    loadTournaments();
+                }).catch(err => {
+                    showSnackbar('Error: ' + err.message, 'error');
+                }).finally(() => {
+                    showLoading(false);
+                });
+            } else {
+                // Create new
+                const newId = generateId();
+                tournamentData.createdAt = Date.now();
+                db.ref('tournaments/' + newId).set(tournamentData).then(() => {
+                    showSnackbar('Tournament created!', 'success');
+                    closeModal('tournamentModal');
+                    loadTournaments();
+                }).catch(err => {
+                    showSnackbar('Error: ' + err.message, 'error');
+                }).finally(() => {
+                    showLoading(false);
+                });
+            }
+        }
+
+        function editTournament(id) {
+            editMode = true;
+            document.getElementById('tournamentModalTitle').textContent = 'Edit Tournament';
+            
+            db.ref('tournaments/' + id).once('value').then(snap => {
+                const t = snap.val();
+                document.getElementById('tournamentId').value = id;
+                document.getElementById('tournamentTitle').value = t.title;
+                document.getElementById('tournamentBanner').value = t.banner;
+                document.getElementById('tournamentEntryFee').value = t.entryFee;
+                document.getElementById('tournamentPrize').value = t.prize;
+                document.getElementById('tournamentMap').value = t.map;
+                document.getElementById('tournamentMode').value = t.mode;
+                document.getElementById('tournamentSlots').value = t.slots;
+                document.getElementById('tournamentType').value = t.type || 'BR';
+                document.getElementById('tournamentDate').value = t.date;
+                document.getElementById('tournamentTime').value = t.time;
+                document.getElementById('tournamentReleaseTime').value = t.releaseTime || '';
+                document.getElementById('tournamentDescription').value = t.description || '';
+                document.getElementById('tournamentRules').value = t.rules || '';
+                
+                openModal('tournamentModal');
+            });
+        }
+
+        function deleteTournament(id) {
+            if (confirm('Are you sure you want to delete this tournament?')) {
+                showLoading(true);
+                db.ref('tournaments/' + id).remove().then(() => {
+                    showSnackbar('Tournament deleted!', 'success');
+                    loadTournaments();
+                }).catch(err => {
+                    showSnackbar('Error: ' + err.message, 'error');
+                }).finally(() => {
+                    showLoading(false);
+                });
+            }
+        }
+
+        function toggleTournamentStatus(id) {
+            db.ref('tournaments/' + id).child('hidden').once('value').then(snap => {
+                const hidden = snap.val() || false;
+                db.ref('tournaments/' + id).update({ hidden: !hidden }).then(() => {
+                    showSnackbar('Tournament ' + (!hidden ? 'hidden' : 'visible'), 'success');
+                    loadTournaments();
+                });
+            });
+        }
+
+        // Tournament search
+        document.getElementById('tournamentSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#tournamentsTable tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===== PAYMENTS =====
+        function loadPayments(filter = 'all') {
+            showLoading(true);
+            
+            db.ref('payments').once('value').then(snap => {
+                const tbody = document.getElementById('paymentsTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No payment requests</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const payments = [];
+                snap.forEach(child => {
+                    payments.push({ id: child.key, ...child.val() });
+                });
+                
+                // Sort by date (newest first)
+                payments.sort((a, b) => b.timestamp - a.timestamp);
+                
+                payments.forEach(p => {
+                    if (filter !== 'all' && p.status !== filter) return;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${p.userId || 'User'}</td>
+                        <td class="text-primary font-semibold">${formatCurrency(p.amount)}</td>
+                        <td>${p.utr || '-'}</td>
+                        <td><a href="${p.screenshot || '#'}" target="_blank" class="text-info"><i class="fas fa-image"></i> View</a></td>
+                        <td>${formatDate(p.timestamp)}</td>
+                        <td><span class="status-badge ${p.status}">${p.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn primary" onclick="viewPayment('${p.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${p.status === 'pending' ? `
+                                    <button class="action-btn success" onclick="quickApprove('${p.id}')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="action-btn error" onclick="quickReject('${p.id}')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        function filterPayments(status) {
+            loadPayments(status);
+        }
+
+        function viewPayment(id) {
+            currentPaymentId = id;
+            db.ref('payments/' + id).once('value').then(snap => {
+                const p = snap.val();
+                document.getElementById('paymentUserId').textContent = p.userId || '-';
+                document.getElementById('paymentAmount').textContent = formatCurrency(p.amount);
+                document.getElementById('paymentUtr').textContent = p.utr || '-';
+                document.getElementById('paymentScreenshot').src = p.screenshot || '';
+                document.getElementById('paymentDate').textContent = formatDate(p.timestamp);
+                openModal('paymentModal');
+            });
+        }
+
+        function quickApprove(id) {
+            approvePayment(id);
+        }
+
+        function quickReject(id) {
+            const reason = prompt('Enter rejection reason:');
+            if (reason) {
+                rejectPayment(id, reason);
+            }
+        }
+
+        function approvePayment(id = currentPaymentId) {
+            if (!id) return;
+            
+            showLoading(true);
+            
+            db.ref('payments/' + id).once('value').then(snap => {
+                const p = snap.val();
+                
+                if (p.status === 'approved') {
+                    showSnackbar('Payment already approved', 'error');
+                    showLoading(false);
+                    return;
+                }
+                
+                // Update payment status
+                db.ref('payments/' + id).update({
+                    status: 'approved',
+                    approvedAt: Date.now()
+                }).then(() => {
+                    // Add coins to user wallet
+                    db.ref('users/' + p.userId).once('value').then(userSnap => {
+                        const user = userSnap.val();
+                        const newBalance = (user?.coins || 0) + parseInt(p.amount);
+                        
+                        db.ref('users/' + p.userId).update({
+                            coins: newBalance
+                        });
+                        
+                        // Create wallet history
+                        const historyData = {
+                            userId: p.userId,
+                            type: 'credit',
+                            amount: parseInt(p.amount),
+                            balance: newBalance,
+                            reason: 'Payment approved',
+                            timestamp: Date.now()
+                        };
+                        
+                        db.ref('walletHistory/' + generateId()).set(historyData);
+                        
+                        // Create notification
+                        const notificationData = {
+                            userId: p.userId,
+                            title: 'Payment Approved',
+                            message: `Your payment of ${formatCurrency(p.amount)} has been approved. Coins added to your wallet.`,
+                            type: 'payment',
+                            read: false,
+                            timestamp: Date.now()
+                        };
+                        
+                        db.ref('notifications/' + generateId()).set(notificationData);
+                        
+                        showSnackbar('Payment approved! Coins added.', 'success');
+                        closeModal('paymentModal');
+                        loadPayments();
+                        loadDashboard();
+                    });
+                }).catch(err => {
+                    showSnackbar('Error: ' + err.message, 'error');
+                }).finally(() => {
+                    showLoading(false);
+                });
+            });
+        }
+
+        function rejectPayment(id = currentPaymentId, reason = '') {
+            if (!id) return;
+            
+            if (!reason) {
+                reason = prompt('Enter rejection reason:');
+                if (!reason) return;
+            }
+            
+            showLoading(true);
+            
+            db.ref('payments/' + id).update({
+                status: 'rejected',
+                rejectReason: reason,
+                rejectedAt: Date.now()
+            }).then(() => {
+                // Create notification
+                db.ref('payments/' + id).once('value').then(snap => {
+                    const p = snap.val();
+                    
+                    const notificationData = {
+                        userId: p.userId,
+                        title: 'Payment Rejected',
+                        message: `Your payment of ${formatCurrency(p.amount)} was rejected. Reason: ${reason}`,
+                        type: 'payment',
+                        read: false,
+                        timestamp: Date.now()
+                    };
+                    
+                    db.ref('notifications/' + generateId()).set(notificationData);
+                });
+                
+                showSnackbar('Payment rejected', 'warning');
+                closeModal('paymentModal');
+                loadPayments();
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        }
+
+        // Payment search
+        document.getElementById('paymentSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#paymentsTable tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===== WALLET =====
+        document.getElementById('addCoinsBtn').addEventListener('click', () => {
+            manageWallet('credit');
+        });
+
+        document.getElementById('removeCoinsBtn').addEventListener('click', () => {
+            manageWallet('debit');
+        });
+
+        function manageWallet(type) {
+            const userId = document.getElementById('walletUserId').value.trim();
+            const amount = parseInt(document.getElementById('walletAmount').value);
+            const reason = document.getElementById('walletReason').value.trim() || 'Admin action';
+            
+            if (!userId) {
+                showSnackbar('Please enter User ID', 'error');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                showSnackbar('Please enter valid amount', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            db.ref('users/' + userId).once('value').then(snap => {
+                if (!snap.exists()) {
+                    showSnackbar('User not found', 'error');
+                    showLoading(false);
+                    return;
+                }
+                
+                const user = snap.val();
+                let newBalance = user.coins || 0;
+                
+                if (type === 'credit') {
+                    newBalance += amount;
+                } else {
+                    newBalance -= amount;
+                    if (newBalance < 0) {
+                        showSnackbar('Insufficient balance', 'error');
+                        showLoading(false);
+                        return;
+                    }
+                }
+                
+                // Update user wallet
+                db.ref('users/' + userId).update({
+                    coins: newBalance
+                }).then(() => {
+                    // Create wallet history
+                    const historyData = {
+                        userId: userId,
+                        type: type,
+                        amount: amount,
+                        balance: newBalance,
+                        reason: reason,
+                        timestamp: Date.now()
+                    };
+                    
+                    db.ref('walletHistory/' + generateId()).set(historyData);
+                    
+                    showSnackbar(`Coins ${type === 'credit' ? 'added' : 'removed'} successfully!`, 'success');
+                    document.getElementById('walletUserId').value = '';
+                    document.getElementById('walletAmount').value = '';
+                    document.getElementById('walletReason').value = '';
+                    loadWalletHistory();
+                });
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        }
+
+        function loadWalletHistory() {
+            showLoading(true);
+            
+            db.ref('walletHistory').once('value').then(snap => {
+                const tbody = document.getElementById('walletHistoryTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">No transactions</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const history = [];
+                snap.forEach(child => {
+                    history.push(child.val());
+                });
+                
+                // Sort by date (newest first)
+                history.sort((a, b) => b.timestamp - a.timestamp);
+                
+                history.slice(0, 50).forEach(h => {
+                    const row = document.createElement('tr');
+                    const typeClass = h.type === 'credit' ? 'success' : 'error';
+                    const sign = h.type === 'credit' ? '+' : '-';
+                    
+                    row.innerHTML = `
+                        <td>${h.userId}</td>
+                        <td><span class="status-badge ${typeClass}">${h.type}</span></td>
+                        <td class="text-primary font-semibold">${sign}${h.amount}</td>
+                        <td>${h.balance}</td>
+                        <td>${h.reason || '-'}</td>
+                        <td>${formatDate(h.timestamp)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        // Wallet history search
+        document.getElementById('walletHistorySearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#walletHistoryTable tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===== USERS =====
+        function loadUsers() {
+            showLoading(true);
+            
+            db.ref('users').once('value').then(snap => {
+                const tbody = document.getElementById('usersTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center">No users found</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const users = [];
+                snap.forEach(child => {
+                    users.push({ id: child.key, ...child.val() });
+                });
+                
+                users.forEach(u => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="font-semibold">${u.playerName || 'User'}</div>
+                            <div class="text-xs text-secondary">UID: ${u.uid || '-'}</div>
+                        </td>
+                        <td>${u.email || '-'}</td>
+                        <td>${u.phone || '-'}</td>
+                        <td class="text-primary font-semibold">${u.coins || 0}</td>
+                        <td>${u.referralCode || '-'}</td>
+                        <td>${formatDate(u.createdAt)}</td>
+                        <td><span class="status-badge ${u.banned ? 'error' : 'success'}">${u.banned ? 'Banned' : 'Active'}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn primary" onclick="viewUser('${u.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="action-btn ${u.banned ? 'success' : 'error'}" onclick="toggleUserBan('${u.id}')">
+                                    <i class="fas fa-${u.banned ? 'check' : 'ban'}"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        function viewUser(id) {
+            currentUserId = id;
+            db.ref('users/' + id).once('value').then(snap => {
+                const u = snap.val();
+                document.getElementById('modalUserId').value = id;
+                document.getElementById('modalUserName').textContent = u.playerName || '-';
+                document.getElementById('modalUserUid').textContent = u.uid || '-';
+                document.getElementById('modalUserEmail').textContent = u.email || '-';
+                document.getElementById('modalUserPhone').textContent = u.phone || '-';
+                document.getElementById('modalUserWallet').textContent = u.coins || 0;
+                document.getElementById('modalUserReferral').textContent = u.referralCode || '-';
+                document.getElementById('modalUserJoined').textContent = formatDate(u.createdAt);
+                openModal('userModal');
+            });
+        }
+
+        function toggleUserBan(id) {
+            db.ref('users/' + id).child('banned').once('value').then(snap => {
+                const banned = snap.val() || false;
+                db.ref('users/' + id).update({ banned: !banned }).then(() => {
+                    showSnackbar(`User ${!banned ? 'banned' : 'unbanned'}`, 'success');
+                    loadUsers();
+                    closeModal('userModal');
+                });
+            });
+        }
+
+        // User search
+        document.getElementById('userSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#usersTable tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===== REDEEM =====
+        function loadRedeemRequests(filter = 'all') {
+            showLoading(true);
+            
+            db.ref('redeemRequest').once('value').then(snap => {
+                const tbody = document.getElementById('redeemTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center">No redeem requests</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const redeem = [];
+                snap.forEach(child => {
+                    redeem.push({ id: child.key, ...child.val() });
+                });
+                
+                redeem.sort((a, b) => b.timestamp - a.timestamp);
+                
+                redeem.forEach(r => {
+                    if (filter !== 'all' && r.status !== filter) return;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${r.userId || 'User'}</td>
+                        <td>${r.upi || '-'}</td>
+                        <td>${r.name || '-'}</td>
+                        <td class="text-primary font-semibold">${formatCurrency(r.amount)}</td>
+                        <td>${formatDate(r.timestamp)}</td>
+                        <td><span class="status-badge ${r.status}">${r.status}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                ${r.status === 'pending' ? `
+                                    <button class="action-btn success" onclick="approveRedeem('${r.id}')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="action-btn error" onclick="rejectRedeem('${r.id}')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        function filterRedeem(status) {
+            loadRedeemRequests(status);
+        }
+
+        function approveRedeem(id) {
+            showLoading(true);
+            
+            db.ref('redeemRequest/' + id).once('value').then(snap => {
+                const r = snap.val();
+                
+                if (r.status !== 'pending') {
+                    showSnackbar('Request already processed', 'error');
+                    showLoading(false);
+                    return;
+                }
+                
+                // Deduct from user wallet
+                db.ref('users/' + r.userId).once('value').then(userSnap => {
+                    const user = userSnap.val();
+                    const newBalance = (user?.coins || 0) - parseInt(r.amount);
+                    
+                    if (newBalance < 0) {
+                        showSnackbar('User has insufficient balance', 'error');
+                        showLoading(false);
+                        return;
+                    }
+                    
+                    db.ref('users/' + r.userId).update({
+                        coins: newBalance
+                    }).then(() => {
+                        // Update redeem status
+                        db.ref('redeemRequest/' + id).update({
+                            status: 'approved',
+                            approvedAt: Date.now()
+                        });
+                        
+                        // Create wallet history
+                        const historyData = {
+                            userId: r.userId,
+                            type: 'debit',
+                            amount: parseInt(r.amount),
+                            balance: newBalance,
+                            reason: 'Redeem approved',
+                            timestamp: Date.now()
+                        };
+                        
+                        db.ref('walletHistory/' + generateId()).set(historyData);
+                        
+                        // Create notification
+                        const notificationData = {
+                            userId: r.userId,
+                            title: 'Redeem Approved',
+                            message: `Your redeem request of ${formatCurrency(r.amount)} has been approved.`,
+                            type: 'redeem',
+                            read: false,
+                            timestamp: Date.now()
+                        };
+                        
+                        db.ref('notifications/' + generateId()).set(notificationData);
+                        
+                        showSnackbar('Redeem approved!', 'success');
+                        loadRedeemRequests();
+                        loadWalletHistory();
+                    });
+                });
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        }
+
+        function rejectRedeem(id) {
+            const reason = prompt('Enter rejection reason:');
+            if (!reason) return;
+            
+            showLoading(true);
+            
+            db.ref('redeemRequest/' + id).update({
+                status: 'rejected',
+                rejectReason: reason,
+                rejectedAt: Date.now()
+            }).then(() => {
+                // Create notification
+                db.ref('redeemRequest/' + id).once('value').then(snap => {
+                    const r = snap.val();
+                    
+                    const notificationData = {
+                        userId: r.userId,
+                        title: 'Redeem Rejected',
+                        message: `Your redeem request was rejected. Reason: ${reason}`,
+                        type: 'redeem',
+                        read: false,
+                        timestamp: Date.now()
+                    };
+                    
+                    db.ref('notifications/' + generateId()).set(notificationData);
+                });
+                
+                showSnackbar('Redeem rejected', 'warning');
+                loadRedeemRequests();
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        }
+
+        // Redeem search
+        document.getElementById('redeemSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            document.querySelectorAll('#redeemTable tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        // ===== LEADERBOARD =====
+        function loadLeaderboard() {
+            showLoading(true);
+            
+            db.ref('users').once('value').then(snap => {
+                const tbody = document.getElementById('leaderboardTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">No leaderboard data</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const users = [];
+                snap.forEach(child => {
+                    const u = child.val();
+                    users.push({
+                        id: child.key,
+                        name: u.playerName || 'User',
+                        matches: u.matchesPlayed || 0,
+                        wins: u.wins || 0,
+                        kills: u.kills || 0,
+                        winnings: u.totalWinnings || 0
+                    });
+                });
+                
+                // Sort by winnings
+                users.sort((a, b) => b.winnings - a.winnings);
+                
+                // Top 3
+                if (users.length > 0) {
+                    document.getElementById('topWinner').textContent = users[0].name;
+                }
+                
+                // Sort by matches
+                users.sort((a, b) => b.matches - a.matches);
+                if (users.length > 0) {
+                    document.getElementById('topPlayer').textContent = users[0].name;
+                }
+                
+                // Sort by kills
+                users.sort((a, b) => b.kills - a.kills);
+                if (users.length > 0) {
+                    document.getElementById('topKiller').textContent = users[0].name;
+                }
+                
+                // Top 10 leaderboard
+                users.sort((a, b) => b.winnings - a.winnings);
+                users.slice(0, 10).forEach((u, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><span class="badge primary">#${index + 1}</span></td>
+                        <td class="font-semibold">${u.name}</td>
+                        <td>${u.matches}</td>
+                        <td>${u.wins}</td>
+                        <td>${u.kills}</td>
+                        <td class="text-primary font-semibold">${formatCurrency(u.winnings)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        // ===== ANNOUNCEMENTS =====
+        function loadAnnouncements() {
+            showLoading(true);
+            
+            db.ref('announcements').once('value').then(snap => {
+                const tbody = document.getElementById('announcementsTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center">No announcements</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const announcements = [];
+                snap.forEach(child => {
+                    announcements.push({ id: child.key, ...child.val() });
+                });
+                
+                announcements.sort((a, b) => b.timestamp - a.timestamp);
+                
+                announcements.forEach(a => {
+                    const row = document.createElement('tr');
+                    const priorityClass = a.priority === 'urgent' ? 'error' : a.priority === 'high' ? 'warning' : 'info';
+                    
+                    row.innerHTML = `
+                        <td>${a.message}</td>
+                        <td><span class="status-badge ${priorityClass}">${a.priority || 'normal'}</span></td>
+                        <td>${formatDate(a.timestamp)}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn error" onclick="deleteAnnouncement('${a.id}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        document.getElementById('addAnnouncementBtn').addEventListener('click', () => {
+            document.getElementById('announcementMessage').value = '';
+            document.getElementById('announcementPriority').value = 'normal';
+            openModal('announcementModal');
+        });
+
+        function saveAnnouncement() {
+            const message = document.getElementById('announcementMessage').value.trim();
+            const priority = document.getElementById('announcementPriority').value;
+            
+            if (!message) {
+                showSnackbar('Please enter announcement message', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            const announcementData = {
+                message: message,
+                priority: priority,
+                timestamp: Date.now()
+            };
+            
+            db.ref('announcements/' + generateId()).set(announcementData).then(() => {
+                showSnackbar('Announcement added!', 'success');
+                closeModal('announcementModal');
+                loadAnnouncements();
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        }
+
+        function deleteAnnouncement(id) {
+            if (confirm('Delete this announcement?')) {
+                showLoading(true);
+                db.ref('announcements/' + id).remove().then(() => {
+                    showSnackbar('Announcement deleted', 'success');
+                    loadAnnouncements();
+                }).catch(err => {
+                    showSnackbar('Error: ' + err.message, 'error');
+                }).finally(() => {
+                    showLoading(false);
+                });
+            }
+        }
+
+        // ===== NOTIFICATIONS =====
+        document.getElementById('notificationType').addEventListener('change', (e) => {
+            const type = e.target.value;
+            document.getElementById('specificUserIdGroup').style.display = type === 'specific' ? '' : 'none';
+        });
+
+        document.getElementById('sendNotificationBtn').addEventListener('click', () => {
+            const type = document.getElementById('notificationType').value;
+            const userId = document.getElementById('notificationUserId').value.trim();
+            const title = document.getElementById('notificationTitle').value.trim();
+            const message = document.getElementById('notificationMessage').value.trim();
+            
+            if (!title || !message) {
+                showSnackbar('Please fill title and message', 'error');
+                return;
+            }
+            
+            if (type === 'specific' && !userId) {
+                showSnackbar('Please enter User ID', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            const notificationData = {
+                title: title,
+                message: message,
+                type: type,
+                read: false,
+                timestamp: Date.now()
+            };
+            
+            if (type === 'all') {
+                // Send to all users
+                db.ref('users').once('value').then(snap => {
+                    const promises = [];
+                    snap.forEach(child => {
+                        notificationData.userId = child.key;
+                        promises.push(db.ref('notifications/' + generateId()).set({ ...notificationData }));
+                    });
+                    
+                    Promise.all(promises).then(() => {
+                        showSnackbar('Notification sent to all users!', 'success');
+                        document.getElementById('notificationTitle').value = '';
+                        document.getElementById('notificationMessage').value = '';
+                        loadNotificationHistory();
+                    });
+                });
+            } else if (type === 'specific') {
+                // Send to specific user
+                notificationData.userId = userId;
+                db.ref('notifications/' + generateId()).set(notificationData).then(() => {
+                    showSnackbar('Notification sent!', 'success');
+                    document.getElementById('notificationTitle').value = '';
+                    document.getElementById('notificationMessage').value = '';
+                    loadNotificationHistory();
+                });
+            } else {
+                // Tournament reminder (broadcast)
+                notificationData.userId = 'all';
+                db.ref('notifications/' + generateId()).set(notificationData).then(() => {
+                    showSnackbar('Broadcast notification sent!', 'success');
+                    document.getElementById('notificationTitle').value = '';
+                    document.getElementById('notificationMessage').value = '';
+                    loadNotificationHistory();
+                });
+            }
+        });
+
+        function loadNotificationHistory() {
+            showLoading(true);
+            
+            db.ref('notifications').once('value').then(snap => {
+                const tbody = document.getElementById('notificationHistoryTable');
+                tbody.innerHTML = '';
+                
+                if (!snap.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center">No notifications sent</td></tr>';
+                    showLoading(false);
+                    return;
+                }
+                
+                const notifications = [];
+                snap.forEach(child => {
+                    notifications.push(child.val());
+                });
+                
+                notifications.sort((a, b) => b.timestamp - a.timestamp);
+                
+                notifications.slice(0, 20).forEach(n => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="font-semibold">${n.title}</td>
+                        <td>${n.message.substring(0, 50)}...</td>
+                        <td><span class="badge ${n.type === 'payment' ? 'success' : n.type === 'redeem' ? 'warning' : 'info'}">${n.type}</span></td>
+                        <td>${formatDate(n.timestamp)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                showLoading(false);
+            });
+        }
+
+        // ===== REPORTS =====
+        function loadReports() {
+            showLoading(true);
+            
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const todayTimestamp = today.getTime();
+            
+            const weekAgo = new Date(today);
+            weekAgo.setDate(weekAgo.getDate() - 7);
+            const weekAgoTimestamp = weekAgo.getTime();
+            
+            const monthAgo = new Date(today);
+            monthAgo.setMonth(monthAgo.getMonth() - 1);
+            const monthAgoTimestamp = monthAgo.getTime();
+            
+            let todayRev = 0, weekRev = 0, monthRev = 0;
+            
+            db.ref('payments').once('value').then(snap => {
+                snap.forEach(child => {
+                    const p = child.val();
+                    if (p.status === 'approved' && p.approvedAt) {
+                        if (p.approvedAt >= todayTimestamp) {
+                            todayRev += parseInt(p.amount) || 0;
+                        }
+                        if (p.approvedAt >= weekAgoTimestamp) {
+                            weekRev += parseInt(p.amount) || 0;
+                        }
+                        if (p.approvedAt >= monthAgoTimestamp) {
+                            monthRev += parseInt(p.amount) || 0;
+                        }
+                    }
+                });
+                
+                document.getElementById('todayRevenue').textContent = formatCurrency(todayRev);
+                document.getElementById('weekRevenue').textContent = formatCurrency(weekRev);
+                document.getElementById('monthRevenue').textContent = formatCurrency(monthRev);
+                
+                // Revenue report table
+                loadRevenueReport();
+                showLoading(false);
+            });
+        }
+
+        function loadRevenueReport() {
+            const tbody = document.getElementById('revenueReportTable');
+            tbody.innerHTML = '';
+            
+            // Simple last 7 days report
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const dayStart = new Date(dateStr).getTime();
+                const dayEnd = dayStart + (24 * 60 * 60 * 1000);
+                
+                db.ref('payments').once('value').then(snap => {
+                    let entries = 0, revenue = 0;
+                    
+                    snap.forEach(child => {
+                        const p = child.val();
+                        if (p.status === 'approved' && p.approvedAt >= dayStart && p.approvedAt < dayEnd) {
+                            entries++;
+                            revenue += parseInt(p.amount) || 0;
+                        }
+                    });
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${date.toLocaleDateString('en-IN')}</td>
+                        <td>${entries}</td>
+                        <td class="text-primary font-semibold">${formatCurrency(revenue)}</td>
+                        <td>-</td>
+                        <td class="text-success font-semibold">${formatCurrency(revenue)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // ===== SETTINGS =====
+        function loadSettings() {
+            showLoading(true);
+            
+            // Load payment settings
+            db.ref('settings/payment').once('value').then(snap => {
+                const s = snap.val() || {};
+                document.getElementById('upiId').value = s.upiId || '';
+                document.getElementById('upiName').value = s.upiName || '';
+                document.getElementById('qrUrl').value = s.qrUrl || '';
+                document.getElementById('supportNumber').value = s.supportNumber || '';
+                document.getElementById('paymentNote').value = s.paymentNote || '';
+            });
+            
+            // Load coin packages
+            db.ref('settings/coinPackages').once('value').then(snap => {
+                const packages = snap.val() || defaultPackages;
+                renderCoinPackages(packages);
+            });
+            
+            // Load background
+            db.ref('settings/background').once('value').then(snap => {
+                const bg = snap.val();
+                if (bg?.url) {
+                    document.getElementById('bgImageUrl').value = bg.url;
+                    document.getElementById('bgOverlay').style.backgroundImage = `url('${bg.url}')`;
+                }
+            });
+            
+            showLoading(false);
+        }
+
+        function renderCoinPackages(packages) {
+            const grid = document.getElementById('coinPackagesGrid');
+            grid.innerHTML = '';
+            
+            packages.forEach((pkg, index) => {
+                const card = document.createElement('div');
+                card.className = 'package-card editable';
+                card.innerHTML = `
+                    <div class="package-amount">${pkg}</div>
+                    <div class="package-label">Coins</div>
+                `;
+                card.onclick = () => editCoinPackage(index, pkg);
+                grid.appendChild(card);
+            });
+        }
+
+        function editCoinPackage(index, currentValue) {
+            const newValue = prompt('Enter new coin package value:', currentValue);
+            if (newValue && !isNaN(newValue) && parseInt(newValue) > 0) {
+                db.ref('settings/coinPackages').once('value').then(snap => {
+                    const packages = snap.val() || defaultPackages;
+                    packages[index] = parseInt(newValue);
+                    db.ref('settings/coinPackages').set(packages);
+                    renderCoinPackages(packages);
+                    showSnackbar('Package updated!', 'success');
+                });
+            }
+        }
+
+        document.getElementById('savePaymentSettingsBtn').addEventListener('click', () => {
+            const settings = {
+                upiId: document.getElementById('upiId').value.trim(),
+                upiName: document.getElementById('upiName').value.trim(),
+                qrUrl: document.getElementById('qrUrl').value.trim(),
+                supportNumber: document.getElementById('supportNumber').value.trim(),
+                paymentNote: document.getElementById('paymentNote').value.trim(),
+                updatedAt: Date.now()
+            };
+            
+            showLoading(true);
+            
+            db.ref('settings/payment').set(settings).then(() => {
+                showSnackbar('Payment settings saved!', 'success');
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        });
+
+        document.getElementById('resetPackagesBtn').addEventListener('click', () => {
+            if (confirm('Reset coin packages to default?')) {
+                db.ref('settings/coinPackages').set(defaultPackages).then(() => {
+                    renderCoinPackages(defaultPackages);
+                    showSnackbar('Packages reset!', 'success');
+                });
+            }
+        });
+
+        document.getElementById('saveBgSettingsBtn').addEventListener('click', () => {
+            const url = document.getElementById('bgImageUrl').value.trim();
+            
+            if (!url) {
+                showSnackbar('Please enter background URL', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            db.ref('settings/background').set({ url: url }).then(() => {
+                document.getElementById('bgOverlay').style.backgroundImage = `url('${url}')`;
+                showSnackbar('Background saved!', 'success');
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        });
+
+        // ===== PROFILE =====
+        function loadProfile() {
+            document.getElementById('profileLoginCount').textContent = currentAdmin.loginCount || 0;
+            document.getElementById('profileLastLogin').textContent = formatDate(currentAdmin.lastLogin);
+            document.getElementById('profileTotalActions').textContent = '0'; // Can be tracked
+        }
+
+        document.getElementById('changePasswordBtn').addEventListener('click', () => {
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!newPassword) {
+                showSnackbar('Please enter new password', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showSnackbar('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showSnackbar('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            showLoading(true);
+            
+            db.ref('admins/' + currentAdmin.id).update({
+                password: newPassword,
+                updatedAt: Date.now()
+            }).then(() => {
+                showSnackbar('Password updated!', 'success');
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }).catch(err => {
+                showSnackbar('Error: ' + err.message, 'error');
+            }).finally(() => {
+                showLoading(false);
+            });
+        });
+
+        // ===== INITIALIZATION =====
+        window.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+        });
+
+        // ===== FIREBASE RULES (For reference) =====
+        /*
+        {
+          "rules": {
+            "admins": {
+              ".read": "auth != null",
+              ".write": "auth != null"
+            },
+            "users": {
+              ".read": true,
+              ".write": true
+            },
+            "tournaments": {
+              ".read": true,
+              ".write": "auth != null"
+            },
+            "payments": {
+              ".read": true,
+              ".write": true
+            },
+            "walletHistory": {
+              ".read": "auth != null",
+              ".write": "auth != null"
+            },
+            "redeemRequest": {
+              ".read": true,
+              ".write": true
+            },
+            "notifications": {
+              ".read": true,
+              ".write": true
+            },
+            "announcements": {
+              ".read": true,
+              ".write": "auth != null"
+            },
+            "settings": {
+              ".read": true,
+              ".write": "auth != null"
+            }
+          }
+        }
+        */
+    </script>
+</body>
+</html>
